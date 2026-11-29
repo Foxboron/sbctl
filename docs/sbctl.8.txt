@@ -38,6 +38,39 @@ EFI signing commands
         *-d*, *--database-path*;;
                 Path to save the GUID file when generating keys.
 
+        *--keytype*;;
+                Set the keytype for all signing keys used by sbctl. This
+                includes PK, KEK and db keys.
+                +
+                Default: file
+                +
+                Valid values are: file, tpm, yubikey
+
+        *--pk-keytype*;;
+                Set the PK key type.
+                +
+                Default: file
+                +
+                Valid values are: file, tpm, yubikey
+
+        *--kek-keytype*;;
+                Set the KEK key type.
+                +
+                Default: file
+                +
+                Valid values are: file, tpm, yubikey
+
+        *--db-keytype*;;
+                Set the db key type.
+                +
+                Default: file
+                +
+                Valid values are: file, tpm, yubikey
+
+        *--yk-overwrite*;;
+                Replace the existing key in the YubiKey PIV Signature slot
+                with a new RSA-4096 key when creating YubiKey-backed keys.
+
 **enroll-keys**::
         Enrolls the created key into the EFI variables.
 
@@ -103,35 +136,6 @@ EFI signing commands
 
         *-a*, *--append*;;
                 Instead of replacing the currently enrolled keys, append the provided one.
-
-        *--keytype*;;
-                Set the keytype for all signing keys used by sbctl. This
-                includes PK, KEK and db keys.
-                +
-                Default: file 
-                +
-                Valid values are: file, tpm
-                
-        *--pk-keytype*;;
-                Set the PK key type.
-                +
-                Default: file 
-                +
-                Valid values are: file, tpm
-
-        *--kek-keytype*;;
-                Set the KEK key type.
-                +
-                Default: file 
-                +
-                Valid values are: file, tpm
-
-        *--db-keytype*;;
-                Set the db key type.
-                +
-                Default: file 
-                +
-                Valid values are: file, tpm
 
 
 **sign** <FILE>...::
