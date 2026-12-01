@@ -95,11 +95,11 @@ EFI signing commands
 
         *-p*, *--partial*;;
                 Enroll keys only for the hierarchy specified.
-                + 
+                +
                 Valid values are: db, KEK, PK.
 
         *--custom-bytes*;;
-                Enroll a custom bytefile provided by its path to the efivar specified by partial. 
+                Enroll a custom bytefile provided by its path to the efivar specified by partial.
 
         *-a*, *--append*;;
                 Instead of replacing the currently enrolled keys, append the provided one.
@@ -108,28 +108,28 @@ EFI signing commands
                 Set the keytype for all signing keys used by sbctl. This
                 includes PK, KEK and db keys.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
-                
+
         *--pk-keytype*;;
                 Set the PK key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
         *--kek-keytype*;;
                 Set the KEK key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
         *--db-keytype*;;
                 Set the db key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
@@ -149,6 +149,17 @@ EFI signing commands
 
         *-g*, *--generate*;;
                 Generate all bundles before signing.
+
+**enroll-file** <FILE>::
+        Enrolls an already-signed EFI binary into the file database. This is useful
+        when a file has been signed externally (e.g., by another tool or manually)
+        and you want sbctl to track it for future verification and management.
+
+        The file will be verified to ensure it has a valid signature from the
+        enrolled Signature Database Key before being added.
+
+        *-o* 'PATH', *--output* 'PATH';;
+                Output filename. Defaults to the same as the input file if not specified.
 
 **import-keys**::
         Imports existing keys into sbctl.
@@ -197,7 +208,7 @@ EFI signing commands
 
         *-p*, *--partial*;;
                Reset keys only for the hierarchy specified.
-               + 
+               +
                Valid values are: db, KEK, PK.
 
 **rotate-keys**::
@@ -210,7 +221,7 @@ EFI signing commands
 
         *-p*, *--partial*;;
                Rotate keys only for the hierarchy specified.
-               + 
+               +
                Valid values are: db, KEK, PK.
 
         *-k*, *--key-file*;;
@@ -223,28 +234,28 @@ EFI signing commands
                 Set the keytype for all signing keys used by sbctl. This
                 includes PK, KEK and db keys.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
-                
+
         *--pk-keytype*;;
                 Set the PK key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
         *--kek-keytype*;;
                 Set the KEK key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
         *--db-keytype*;;
                 Set the db key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
