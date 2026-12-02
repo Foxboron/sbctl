@@ -56,7 +56,7 @@ func enrollFile(inputPath, outputPath string, state *config.State) error {
 
 	// Check if file is already enrolled with the same output path
 	if entry, ok := files[file]; ok && entry.OutputFile == outputFile {
-		return fmt.Errorf("File has already been enrolled %s", file)
+		return fmt.Errorf("file has already been enrolled %s", file)
 	}
 
 	kh, err := backend.GetKeyHierarchy(state.Fs, state)
