@@ -22,7 +22,7 @@ type VMTest struct {
 	secboot string
 }
 
-func (vm *VMTest) RunTests(packages ...string) func(t *testing.T) {
+func (vm *VMTest) RunTests(kernelPath string, packages ...string) func(t *testing.T) {
 	return func(t *testing.T) {
 		vmtest.RunGoTestsInVM(t, packages,
 			vmtest.WithVMOpt(
@@ -31,7 +31,7 @@ func (vm *VMTest) RunTests(packages ...string) func(t *testing.T) {
 				vmtest.WithQEMUFn(
 					qemu.WithVMTimeout(time.Minute),
 					qemu.WithQEMUCommand("qemu-system-x86_64 -enable-kvm"),
-					qemu.WithKernel("bzImage"),
+					qemu.WithKernel(kernelPath),
 					qemu.ArbitraryArgs(
 						"-m", "1G", "-machine", "type=q35,smm=on",
 						"-drive", fmt.Sprintf("if=pflash,format=raw,unit=0,file=%s,readonly=on", vm.secboot),
@@ -59,10 +59,10 @@ func TestEnrollement(t *testing.T) {
 	}
 
 	WithVM(t, func(vm *VMTest) {
-		t.Run("Enroll keys", vm.RunTests("github.com/foxboron/sbctl/tests/integrations/enroll_keys"))
-		t.Run("Secure boot enabled", vm.RunTests("github.com/foxboron/sbctl/tests/integrations/secure_boot_enabled"))
-		t.Run("List enrolled keys", vm.RunTests("github.com/foxboron/sbctl/tests/integrations/list_enrolled_keys"))
-		t.Run("Export enrolled keys", vm.RunTests("github.com/foxboron/sbctl/tests/integrations/export_enrolled_keys"))
+		t.Run("Enroll keys", vm.RunTests("bzImage", "github.com/foxboron/sbctl/tests/integrations/enroll_keys"))
+		t.Run("Secure boot enabled", vm.RunTests("bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/secure_boot_enabled"))
+		t.Run("List enrolled keys", vm.RunTests("bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/list_enrolled_keys"))
+		t.Run("Export enrolled keys", vm.RunTests("bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/export_enrolled_keys"))
 	})
 }
 
