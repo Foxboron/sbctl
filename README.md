@@ -9,7 +9,7 @@ It is written top-to-bottom in [Golang](https://golang.org/) using
 [go-uefi](https://github.com/Foxboron/go-uefi) for the API layer and doesn't
 rely on existing secure boot tooling. It also tries to sport some integration
 testing towards [tianocore](https://www.tianocore.org/) utilizing
-[vmtest](https://github.com/anatol/vmtest).
+[vmtest](https://github.com/hugelgupf/vmtest).
 
 ![](https://pkgbuild.com/~foxboron/sbctl_demo.gif)
 
