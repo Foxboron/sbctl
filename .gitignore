@@ -1,6 +1,8 @@
 tags
 releases/*
 /sbctl
+/tests/sbctl
+/tests/ovmf/keys/initramfs.cpio
 docs/*.5
 docs/*.8
 rootfs*
