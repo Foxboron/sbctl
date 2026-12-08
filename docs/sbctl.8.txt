@@ -71,6 +71,18 @@ EFI signing commands
                 Replace the existing key in the YubiKey PIV Signature slot
                 with a new RSA-4096 key when creating YubiKey-backed keys.
 
+        *--pk-subj* 'SUBJECT';;
+                Distinguished name for the Platform Key certificate
+                (openssl style, e.g. /CN=Platform Key/C=WW/).
+
+        *--kek-subj* 'SUBJECT';;
+                Distinguished name for the Key Exchange Key certificate
+                (openssl style, e.g. /CN=Key Exchange Key/C=WW/).
+
+        *--db-subj* 'SUBJECT';;
+                Distinguished name for the Database Key certificate
+                (openssl style, e.g. /CN=Database Key/C=WW/).
+
 **enroll-keys**::
         Enrolls the created key into the EFI variables.
 
@@ -108,7 +120,7 @@ EFI signing commands
                 +
                 Default: "db,KEK"
 
-        *--yes-this-might-brick-my-machine*, **--yolo**;;
+        *--yes-this-might-brick-my-machine*;;
                 Ignore the Option ROM error and continue enrolling keys into the
                 UEFI firmware.
                 +
@@ -128,11 +140,11 @@ EFI signing commands
 
         *-p*, *--partial*;;
                 Enroll keys only for the hierarchy specified.
-                + 
+                +
                 Valid values are: db, KEK, PK.
 
         *--custom-bytes*;;
-                Enroll a custom bytefile provided by its path to the efivar specified by partial. 
+                Enroll a custom bytefile provided by its path to the efivar specified by partial.
 
         *-a*, *--append*;;
                 Instead of replacing the currently enrolled keys, append the provided one.
@@ -201,20 +213,27 @@ EFI signing commands
 
         *-p*, *--partial*;;
                Reset keys only for the hierarchy specified.
-               + 
+               +
                Valid values are: db, KEK, PK.
+
+        *-c*, *--cert-files* 'PATHS';;
+               Optional paths to certificate files to remove from the hierarchy.
+               Separate individual paths by ';'.
 
 **rotate-keys**::
         Rotate the secure boot keys and replace them with newly generated keys.
         Saves the old keys to a directory in /var/tmp and resigns any files from
         the file database.
 
-        *--backup-dir* 'PATH';;
+        *-b*, *--backup-dir* 'PATH';;
                 Choose backup directory for old keys.
+
+        *-n*, *--new-keys-dir* 'PATH';;
+                Provide new keys to enroll by directory.
 
         *-p*, *--partial*;;
                Rotate keys only for the hierarchy specified.
-               + 
+               +
                Valid values are: db, KEK, PK.
 
         *-k*, *--key-file*;;
@@ -227,28 +246,28 @@ EFI signing commands
                 Set the keytype for all signing keys used by sbctl. This
                 includes PK, KEK and db keys.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
-                
+
         *--pk-keytype*;;
                 Set the PK key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
         *--kek-keytype*;;
                 Set the KEK key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
         *--db-keytype*;;
                 Set the db key type.
                 +
-                Default: file 
+                Default: file
                 +
                 Valid values are: file, tpm
 
@@ -262,7 +281,7 @@ EFI signing commands
                 Format of the exported keys.
                 +
                 Default: der
-                Valid values: esl, auth.
+                Valid values: der, esl.
 
 **setup**::
         Setup an sbctl installation.
@@ -320,7 +339,7 @@ EFI binary commands
                         EFI Stub location. (default "/usr/lib/systemd/boot/efi/linuxx64.efi.stub")
 
                 *-p* 'PATH', *--esp* 'PATH';;
-                        ESP location. (default "/efi")
+                        ESP location. (default: auto-detected ESP partition)
 
                 *-h*, *--help*;;
                         Help for bundle.
@@ -352,19 +371,19 @@ EFI binary commands
 **remove-bundle** <NAME>, **rm-bundle** <NAME>::
         Removes a bundle from the list. This does not delete the bundle itself.
 
-**list-bundles**, **ls-bundle**::
+**list-bundles**, **ls-bundles**::
         List all registered bundles to generate.
 
 
 Options
 -------
 
-**-j**, **--json**::
+**--json**::
         This enables supported commands to output their values in json instead
         of human-readable text. This is practical for parsing data with tools
         like `jq`.
 
-**-c**, **--config**::
+**--config** 'PATH'::
         An optionally provided path to the configuration file that should be
         used by sbctl.
         +
@@ -377,6 +396,9 @@ Options
 
 **--debug**::
         Enable verbose debug logging. This will break the pretty printed text.
+
+**--quiet**::
+        Mute info from logging.
 
 
 Bundles
@@ -402,8 +424,8 @@ Tip: systemd-boot will automatically show entries for any bundles found in
 Supported key types
 -------------------
 
-sbctl currently supports storing keys as plain unencrypted files, or as TPM
-shielded keys.
+sbctl currently supports storing keys as plain unencrypted files, as TPM
+shielded keys, or on a Yubikey.
 
 Plain unencrypted files (*file*) should only be used when the root partition is
 encrypted. This is the default key type for historic reasons. File keys are
@@ -558,6 +580,8 @@ Environment variables
        If this value is "0" sbctl will replace the unicode symbols to equivalent
        ascii ones. The default value is assumed to be 1.
 
+**SBCTL_YUBIKEY_PIN**::
+        Specify the PIN for the Yubikey.
 
 Files
 ----
@@ -572,10 +596,10 @@ Files
 **/var/lib/sbctl/GUID**::
         Owner identification. This is a randomly generated UUID.
 
-**/var/lib/sbctl/files.db**::
+**/var/lib/sbctl/files.json**::
         Contains a list of EFI binaries to be signed by the generated key.
 
-**/var/lib/sbctl/bundles.db**::
+**/var/lib/sbctl/bundles.json**::
         Contains a list of EFI bundles to be generated.
 
 **/var/lib/sbctl/keys/db/db.{pem,key}**::
