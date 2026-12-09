@@ -86,7 +86,7 @@ func LandlockFromFileDatabase(state *config.State) error {
 			if ok, _ := afero.Exists(state.Fs, entry.OutputFile); ok {
 				llrules = append(llrules, lsm.TruncFile(entry.OutputFile))
 			} else {
-				llrules = append(llrules, landlock.RWDirs(filepath.Dir(entry.OutputFile)))
+				llrules = append(llrules, landlock.RWDirs(filepath.Dir(entry.OutputFile)).IgnoreIfMissing())
 			}
 		}
 	}
