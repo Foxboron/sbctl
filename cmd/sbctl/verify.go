@@ -103,13 +103,22 @@ func RunVerify(cmd *cobra.Command, args []string) error {
 			if err := VerifyOneFile(state, file); err != nil {
 				if errors.Is(err, ErrInvalidHeader) {
 					logging.Error(fmt.Errorf("%s is not a valid EFI binary", file))
-					return nil
+					return ErrSilent
 				}
 				return err
 			}
 		}
 		if cmdOptions.JsonOutput {
-			return JsonOut(verifiedFiles)
+			if err := JsonOut(verifiedFiles); err != nil {
+				return err
+			}
+		}
+		// Exit non-zero when a file given on the command line is not signed,
+		// so scripts can rely on the exit code.
+		for _, file := range verifiedFiles {
+			if file.IsSigned != 1 {
+				return ErrSilent
+			}
 		}
 		return nil
 	}
