@@ -22,8 +22,13 @@ func TestEnrollKeys(t *testing.T) {
 
 	utils.Exec("rm -rf /usr/share/secureboot")
 	utils.Exec("sbctl status")
+	// create-keys appears to be required to create the database
 	utils.Exec("sbctl create-keys")
-	out, err := utils.ExecWithOutput("sbctl enroll-keys")
+
+	out, err := utils.ExecWithOutput("sbctl import-keys --directory /testdata --force")
+	g.Expect(err).ToNot(HaveOccurred(), out)
+
+	out, err = utils.ExecWithOutput("sbctl enroll-keys")
 	g.Expect(err).To(HaveOccurred())
 	g.Expect(out).To(MatchRegexp("Could not find any TPM Eventlog in the system"))
 
