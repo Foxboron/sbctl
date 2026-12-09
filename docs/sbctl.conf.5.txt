@@ -107,7 +107,7 @@ Options
     *type:* file ;;
         The type of key used for this signing key.
         +
-        Only the key type of *file* is currently supported by sbctl.
+        Valid values are: file, tpm, yubikey
         +
         Default: file
 
