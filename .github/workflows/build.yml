@@ -9,13 +9,13 @@ permissions:
 jobs:
   build:
     name: Build binaries
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.RUNS_ON }}
     strategy:
       matrix:
         include:
-          - {GOOS: linux, GOARCH: amd64, CC: gcc, PKG_CONFIG_PATH: /usr/lib/x86_64-linux-gnu/pkgconfig}
-          - {GOOS: linux, GOARCH: arm, GOARM: 6, CC: arm-linux-gnueabihf-gcc, PKG_CONFIG_PATH: /usr/lib/arm-linux-gnueabihf/pkgconfig}
-          - {GOOS: linux, GOARCH: arm64, CC: aarch64-linux-gnu-gcc, PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig}
+          - {GOOS: linux, GOARCH: amd64, CC: gcc, PKG_CONFIG_PATH: /usr/lib/x86_64-linux-gnu/pkgconfig, RUNS_ON: ubuntu-latest}
+          - {GOOS: linux, GOARCH: arm, GOARM: 7, CC: arm-linux-gnueabihf-gcc, PKG_CONFIG_PATH: /usr/lib/arm-linux-gnueabihf/pkgconfig, RUNS_ON: ubuntu-26.04-arm}
+          - {GOOS: linux, GOARCH: arm64, CC: gcc, PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig, RUNS_ON: ubuntu-26.04-arm}
     steps:
       - name: Install Go
         uses: actions/setup-go@v2
@@ -28,31 +28,28 @@ jobs:
       - name: Install C cross toolchain and arch-dependent PC/SC dev libraries
         run: |
           set -eux
-          . /etc/os-release  # to populate $VERSION_CODENAME
           case "${GOARCH}" in
-            amd64)
+            amd64|arm64)
               sudo apt-get update
-              sudo apt-get install -y gcc libpcsclite-dev pkg-config
+              sudo apt-get install -y --no-install-recommends gcc libpcsclite-dev pkg-config
               ;;
 
-            arm|arm64)
-              case "${GOARCH}" in
-                arm)   DEB_ARCH=armhf; DEB_CC=gcc-arm-linux-gnueabihf ;;
-                arm64) DEB_ARCH=arm64; DEB_CC=gcc-aarch64-linux-gnu ;;
-              esac
+            arm)
+              DEB_ARCH=armhf
 
-              # Pin host sources to amd64
               if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
-                sudo sed -i '/^Types:/a Architectures: amd64' /etc/apt/sources.list.d/ubuntu.sources
+                sudo sed -i '/^Types:/a Architectures: arm64' /etc/apt/sources.list.d/ubuntu.sources
               fi
 
               # Ubuntu has different architectures at another domain: ports.ubuntu.com; add it
+              . /etc/os-release  # to populate $VERSION_CODENAME
               for suite in "$VERSION_CODENAME" "$VERSION_CODENAME-updates" "$VERSION_CODENAME-security"; do
                 echo "deb [arch=${DEB_ARCH} signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://ports.ubuntu.com/ubuntu-ports/ $suite main universe restricted multiverse" | sudo tee -a /etc/apt/sources.list.d/ports.list >/dev/null
               done
+
               sudo dpkg --add-architecture "${DEB_ARCH}"
               sudo apt-get update
-              sudo apt-get install -y "${DEB_CC}" "libpcsclite-dev:${DEB_ARCH}" pkg-config
+              sudo apt-get install -y --no-install-recommends --allow-downgrades gcc-arm-linux-gnueabihf libpcsclite-dev:"${DEB_ARCH}" pkg-config libc6-dev-armhf-cross
               ;;
           esac
         env:
