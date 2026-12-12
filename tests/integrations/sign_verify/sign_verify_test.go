@@ -30,7 +30,7 @@ func TestSignVerify(t *testing.T) {
 	g.Expect(err).ToNot(HaveOccurred(), out)
 	g.Expect(out).To(Equal("✓ /testdata/bzImage.signed is signed\n"))
 
-	out, err = utils.ExecWithOutput("sbctl sign /testdata/bzImage --config /testdata/sbctl.conf -o /testdata/bzImage.signed")
+	out, err = utils.ExecWithOutput("sbctl sign /testdata/bzImage -s --config /testdata/sbctl.conf -o /testdata/bzImage.signed")
 	g.Expect(err).ToNot(HaveOccurred(), out)
 	g.Expect(out).To(Equal("File has already been signed /testdata/bzImage.signed\n"))
 }
