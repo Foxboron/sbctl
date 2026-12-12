@@ -20,19 +20,11 @@ func TestEnrollKeys(t *testing.T) {
 	g.Expect(efi.GetSecureBoot()).To(BeFalse(), "should not be in secure boot mode")
 	g.Expect(efi.GetSetupMode()).To(BeTrue(), "should be in setup mode")
 
-	utils.Exec("rm -rf /usr/share/secureboot")
-	utils.Exec("sbctl status")
-	// create-keys appears to be required to create the database
-	utils.Exec("sbctl create-keys")
-
-	out, err := utils.ExecWithOutput("sbctl import-keys --directory /testdata --force")
-	g.Expect(err).ToNot(HaveOccurred(), out)
-
-	out, err = utils.ExecWithOutput("sbctl enroll-keys")
+	out, err := utils.ExecWithOutput("sbctl enroll-keys --config /testdata/sbctl.conf")
 	g.Expect(err).To(HaveOccurred())
 	g.Expect(out).To(MatchRegexp("Could not find any TPM Eventlog in the system"))
 
-	out, err = utils.ExecWithOutput("sbctl enroll-keys --yes-this-might-brick-my-machine")
+	out, err = utils.ExecWithOutput("sbctl enroll-keys --config /testdata/sbctl.conf --yes-this-might-brick-my-machine")
 	g.Expect(err).ToNot(HaveOccurred(), out)
 
 	g.Expect(efi.GetSetupMode()).To(BeFalse(), "should no longer be in setup mode")

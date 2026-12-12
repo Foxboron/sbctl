@@ -110,7 +110,7 @@ func GetESP(vfs afero.Fs) (string, error) {
 	}
 
 	for _, location := range espLocations {
-		// "Read" a file inside all candiadate locations to trigger an
+		// "Read" a file inside all candidate locations to trigger an
 		// automount if there's an automount partition.
 		_, _ = vfs.Stat(fmt.Sprintf("%s/does-not-exist", location))
 	}

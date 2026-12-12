@@ -26,8 +26,8 @@ func (vm *VMTest) RunTests(kernelPath string, packages ...string) func(t *testin
 	return func(t *testing.T) {
 		vmtest.RunGoTestsInVM(t, packages,
 			vmtest.WithVMOpt(
-				vmtest.WithSharedDir("ovmf/keys"),
-				vmtest.WithInitramfsFiles("sbctl:bin/sbctl"),
+				vmtest.WithSharedDir("shared"),
+				vmtest.WithInitramfsFiles("shared/sbctl:bin/sbctl"),
 				vmtest.WithQEMUFn(
 					qemu.WithVMTimeout(time.Minute),
 					qemu.WithQEMUCommand("qemu-system-x86_64 -enable-kvm"),
@@ -42,16 +42,6 @@ func (vm *VMTest) RunTests(kernelPath string, packages ...string) func(t *testin
 	}
 }
 
-func TestMain(m *testing.M) {
-	cmd := exec.Command("go", "build", "../cmd/sbctl")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
-		log.Fatal(err)
-	}
-	os.Exit(m.Run())
-}
-
 func TestEnrollement(t *testing.T) {
 	os.Setenv("VMTEST_QEMU", "qemu-system-x86_64")
 	if err := buildSbctl(); err != nil {
@@ -59,10 +49,11 @@ func TestEnrollement(t *testing.T) {
 	}
 
 	WithVM(t, func(vm *VMTest) {
-		t.Run("Enroll keys", vm.RunTests("bzImage", "github.com/foxboron/sbctl/tests/integrations/enroll_keys"))
-		t.Run("Secure boot enabled", vm.RunTests("bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/secure_boot_enabled"))
-		t.Run("List enrolled keys", vm.RunTests("bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/list_enrolled_keys"))
-		t.Run("Export enrolled keys", vm.RunTests("bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/export_enrolled_keys"))
+		t.Run("Sign and verify", vm.RunTests("shared/bzImage", "github.com/foxboron/sbctl/tests/integrations/sign_verify"))
+		t.Run("Enroll keys", vm.RunTests("shared/bzImage", "github.com/foxboron/sbctl/tests/integrations/enroll_keys"))
+		t.Run("Secure boot enabled", vm.RunTests("shared/bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/secure_boot_enabled"))
+		t.Run("List enrolled keys", vm.RunTests("shared/bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/list_enrolled_keys"))
+		t.Run("Export enrolled keys", vm.RunTests("shared/bzImage.signed", "github.com/foxboron/sbctl/tests/integrations/export_enrolled_keys"))
 	})
 }
 
@@ -104,7 +95,7 @@ func CopyFile(src, dst string) bool {
 }
 
 func buildSbctl() error {
-	cmd := exec.Command("go", "build", "../cmd/sbctl")
+	cmd := exec.Command("go", "build", "-o", "shared/sbctl", "../cmd/sbctl")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
